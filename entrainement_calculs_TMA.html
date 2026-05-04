@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entraînement calculs — Énergie électrique en atelier</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #f4f6f8;
+    color: #222;
+    line-height: 1.6;
+  }
+  h1 {
+    color: #1a4d7a;
+    border-bottom: 3px solid #1a4d7a;
+    padding-bottom: 10px;
+  }
+  .intro-card {
+    background: linear-gradient(135deg, #e3f2fd 0%, #fff 100%);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 25px;
+    border-left: 5px solid #1976d2;
+  }
+  .intro-card p { margin: 6px 0; }
+  .formules-utiles {
+    background: #fff8e1;
+    border-left: 5px solid #f9a825;
+    padding: 15px 20px;
+    border-radius: 6px;
+    margin-bottom: 25px;
+  }
+  .formules-utiles h2 {
+    margin-top: 0;
+    color: #b26a00;
+    font-size: 1.1em;
+  }
+  .formules-utiles ul { margin: 8px 0; padding-left: 20px; }
+  .formules-utiles li { margin: 6px 0; }
+  .formules-utiles code {
+    background: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    color: #b26a00;
+    font-size: 1.05em;
+  }
+  .cas-titre {
+    color: white;
+    background: #1a4d7a;
+    padding: 12px 20px;
+    border-radius: 5px;
+    margin-top: 35px;
+    margin-bottom: 5px;
+    font-size: 1.15em;
+    font-weight: bold;
+  }
+  .cas-titre .points {
+    float: right;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 12px;
+    border-radius: 12px;
+    font-size: 0.9em;
+  }
+  .enonce {
+    background: #e8f5e9;
+    border-left: 5px solid #2e7d32;
+    padding: 15px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+  }
+  .enonce h2 {
+    margin-top: 0;
+    color: #1b5e20;
+    font-size: 1.05em;
+  }
+  .question {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+  .question h3 {
+    margin-top: 0;
+    color: #1a4d7a;
+  }
+  .question h3 .pts {
+    font-size: 0.85em;
+    color: #e65100;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+  .brouillon {
+    background: #f5f5f5;
+    border: 1px dashed #999;
+    border-radius: 6px;
+    padding: 10px;
+    margin: 10px 0;
+    font-style: italic;
+    color: #555;
+    font-size: 0.95em;
+  }
+  .brouillon::before { content: "✏️ "; }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  input[type="number"] {
+    padding: 8px 12px;
+    font-size: 1em;
+    border: 2px solid #bbb;
+    border-radius: 5px;
+    width: 130px;
+  }
+  input:focus { outline: none; border-color: #1976d2; }
+  .unite { font-weight: bold; color: #555; }
+  .precision {
+    font-size: 0.85em;
+    color: #666;
+    font-style: italic;
+  }
+  button {
+    background: #1976d2;
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  button:hover { background: #0d47a1; }
+  button:disabled { background: #999; cursor: not-allowed; }
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 15px;
+    border-radius: 5px;
+    display: none;
+  }
+  .feedback.correct {
+    background: #c8e6c9;
+    border-left: 4px solid #2e7d32;
+    color: #1b5e20;
+  }
+  .feedback.indice {
+    background: #fff3e0;
+    border-left: 4px solid #ef6c00;
+    color: #5d3a00;
+  }
+  .feedback.solution {
+    background: #ffe0b2;
+    border-left: 4px solid #e65100;
+    color: #4e2700;
+  }
+  .progression {
+    background: #fff;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 600;
+    color: #1a4d7a;
+    border: 1px solid #ddd;
+  }
+  .donnees-box {
+    background: #f0f7ff;
+    border: 2px solid #1976d2;
+    border-radius: 6px;
+    padding: 12px 18px;
+    margin: 10px 0 15px 0;
+  }
+  .donnees-box strong { color: #0d47a1; }
+</style>
+</head>
+<body>
+
+<h1>🧮 Entraînement calculs — Énergie électrique en atelier</h1>
+
+<div class="intro-card">
+  <p><strong>Préparation au sujet d'examen — 1<sup>re</sup> TMA</strong></p>
+  <p>Cet entraînement est centré sur les <strong>calculs</strong>. Trois machines de l'atelier de menuiserie, trois situations différentes pour faire travailler toutes les formules au programme. Pose tes calculs sur ta feuille de brouillon avant de saisir tes réponses ! Tu as 3 indices par question si tu te trompes.</p>
+</div>
+
+<div class="progression">
+  Score : <span id="score">0</span> / 12 questions validées &nbsp;|&nbsp; Total : 20 points
+</div>
+
+<div class="formules-utiles">
+  <h2>📐 Formules à connaître</h2>
+  <ul>
+    <li><strong>Loi d'Ohm</strong> : <code>U = R × I</code> &nbsp;|&nbsp; <code>I = U ÷ R</code> &nbsp;|&nbsp; <code>R = U ÷ I</code> &nbsp; (U en V, R en Ω, I en A)</li>
+    <li><strong>Puissance électrique</strong> : <code>P = U × I</code> &nbsp; (P en W, U en V, I en A)</li>
+    <li><strong>Conversion</strong> : <code>1 kW = 1000 W</code></li>
+    <li><strong>Énergie consommée</strong> : <code>E = P × t</code> &nbsp; (E en kWh si P en kW et t en heures)</li>
+    <li><strong>Coût</strong> : <code>Coût = E × prix du kWh</code></li>
+  </ul>
+  <p style="margin-top: 8px; font-size: 0.9em;"><strong>Prix de l'électricité :</strong> 0,22 € / kWh (commun aux trois cas)</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- CAS 1 : Aspirateur à copeaux -->
+<!-- ============================================================ -->
+
+<div class="cas-titre">
+  Cas n° 1 — L'aspirateur à copeaux centralisé
+  <span class="points">7 points</span>
+</div>
+
+<div class="enonce">
+  <p>L'atelier de menuiserie est équipé d'un <strong>aspirateur à copeaux centralisé</strong> qui récupère la sciure de toutes les machines via un réseau de tubes. Cet aspirateur est branché sur le secteur en <strong>230 V</strong>. M. REYDELLET mesure avec une pince ampèremétrique l'intensité qui circule dans son câble d'alimentation : <strong>5 A</strong>.</p>
+  <div class="donnees-box">
+    <strong>Données :</strong> U = 230 V &nbsp;|&nbsp; I = 5 A &nbsp;|&nbsp; durée d'utilisation par jour : t = 4 h
+  </div>
+</div>
+
+<div class="question" data-q="1">
+  <h3>1. Calculer la <strong>résistance</strong> de l'aspirateur en fonctionnement. <span class="pts">(1,5 pt)</span></h3>
+  <div class="brouillon">Tu connais U et I, tu cherches R. Quelle formule utiliser ?</div>
+  <div class="input-row">
+    <span>R =</span>
+    <input type="number" step="0.01" id="q1-input">
+    <span class="unite">Ω</span>
+    <span class="precision">(arrondi à 2 décimales si nécessaire)</span>
+    <button onclick="verifier(1)">Valider</button>
+  </div>
+  <div class="feedback" id="q1-feedback"></div>
+</div>
+
+<div class="question" data-q="2">
+  <h3>2. Calculer la <strong>puissance</strong> de l'aspirateur. <span class="pts">(1,5 pt)</span></h3>
+  <div class="brouillon">Quelle formule relie U, I et P ?</div>
+  <div class="input-row">
+    <span>P =</span>
+    <input type="number" step="0.01" id="q2-input">
+    <span class="unite">W</span>
+    <button onclick="verifier(2)">Valider</button>
+  </div>
+  <div class="feedback" id="q2-feedback"></div>
+</div>
+
+<div class="question" data-q="3">
+  <h3>3. Calculer l'<strong>énergie consommée</strong> par l'aspirateur en une journée d'utilisation (4 h). Donner la réponse en kWh. <span class="pts">(2 pts)</span></h3>
+  <div class="brouillon">Pour avoir E en kWh, il faut convertir la puissance en kW d'abord (1 kW = 1000 W).</div>
+  <div class="input-row">
+    <span>E =</span>
+    <input type="number" step="0.01" id="q3-input">
+    <span class="unite">kWh</span>
+    <button onclick="verifier(3)">Valider</button>
+  </div>
+  <div class="feedback" id="q3-feedback"></div>
+</div>
+
+<div class="question" data-q="4">
+  <h3>4. Calculer le <strong>coût</strong> de la journée d'utilisation, sachant que le prix de l'électricité est de 0,22 € / kWh. <span class="pts">(2 pts)</span></h3>
+  <div class="brouillon">Multiplie l'énergie consommée par le prix du kWh.</div>
+  <div class="input-row">
+    <span>Coût =</span>
+    <input type="number" step="0.01" id="q4-input">
+    <span class="unite">€</span>
+    <span class="precision">(arrondi à 2 décimales)</span>
+    <button onclick="verifier(4)">Valider</button>
+  </div>
+  <div class="feedback" id="q4-feedback"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CAS 2 : Scie à panneaux -->
+<!-- ============================================================ -->
+
+<div class="cas-titre">
+  Cas n° 2 — La scie à panneaux verticale
+  <span class="points">7 points</span>
+</div>
+
+<div class="enonce">
+  <p>La scie à panneaux verticale, utilisée pour débiter les grandes plaques de contreplaqué, porte une <strong>étiquette de fiche technique</strong> indiquant sa puissance nominale : <strong>P = 2 300 W</strong>. Elle est branchée sur le secteur en <strong>230 V</strong>.</p>
+  <div class="donnees-box">
+    <strong>Données :</strong> P = 2 300 W &nbsp;|&nbsp; U = 230 V &nbsp;|&nbsp; durée d'utilisation par jour : t = 3 h
+  </div>
+</div>
+
+<div class="question" data-q="5">
+  <h3>5. Calculer l'<strong>intensité</strong> qui circule dans la scie à panneaux en fonctionnement. <span class="pts">(2 pts)</span></h3>
+  <div class="brouillon">À partir de P = U × I, comment isoler I ?</div>
+  <div class="input-row">
+    <span>I =</span>
+    <input type="number" step="0.01" id="q5-input">
+    <span class="unite">A</span>
+    <button onclick="verifier(5)">Valider</button>
+  </div>
+  <div class="feedback" id="q5-feedback"></div>
+</div>
+
+<div class="question" data-q="6">
+  <h3>6. En déduire la <strong>résistance</strong> de la scie à panneaux. <span class="pts">(1,5 pt)</span></h3>
+  <div class="brouillon">Tu connais maintenant U et I. Utilise la loi d'Ohm pour trouver R.</div>
+  <div class="input-row">
+    <span>R =</span>
+    <input type="number" step="0.01" id="q6-input">
+    <span class="unite">Ω</span>
+    <button onclick="verifier(6)">Valider</button>
+  </div>
+  <div class="feedback" id="q6-feedback"></div>
+</div>
+
+<div class="question" data-q="7">
+  <h3>7. Calculer l'<strong>énergie consommée</strong> en une journée d'utilisation (3 h). <span class="pts">(2 pts)</span></h3>
+  <div class="brouillon">Convertis d'abord P en kW, puis applique E = P × t.</div>
+  <div class="input-row">
+    <span>E =</span>
+    <input type="number" step="0.01" id="q7-input">
+    <span class="unite">kWh</span>
+    <span class="precision">(arrondi à 2 décimales)</span>
+    <button onclick="verifier(7)">Valider</button>
+  </div>
+  <div class="feedback" id="q7-feedback"></div>
+</div>
+
+<div class="question" data-q="8">
+  <h3>8. Calculer le <strong>coût</strong> correspondant à cette journée d'utilisation. <span class="pts">(1,5 pt)</span></h3>
+  <div class="brouillon">Coût = énergie × prix du kWh (0,22 €/kWh).</div>
+  <div class="input-row">
+    <span>Coût =</span>
+    <input type="number" step="0.01" id="q8-input">
+    <span class="unite">€</span>
+    <span class="precision">(arrondi à 2 décimales)</span>
+    <button onclick="verifier(8)">Valider</button>
+  </div>
+  <div class="feedback" id="q8-feedback"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CAS 3 : Radiateur soufflant -->
+<!-- ============================================================ -->
+
+<div class="cas-titre">
+  Cas n° 3 — Le radiateur soufflant de l'atelier
+  <span class="points">6 points</span>
+</div>
+
+<div class="enonce">
+  <p>L'hiver, l'atelier de menuiserie utilise un <strong>radiateur soufflant</strong> pour chauffer la zone de travail dès l'arrivée des élèves. M. REYDELLET a mesuré sa résistance interne à <strong>23 Ω</strong> et l'intensité qui le traverse en fonctionnement à <strong>10 A</strong>.</p>
+  <div class="donnees-box">
+    <strong>Données :</strong> R = 23 Ω &nbsp;|&nbsp; I = 10 A &nbsp;|&nbsp; durée d'utilisation par jour : t = 6 h
+  </div>
+</div>
+
+<div class="question" data-q="9">
+  <h3>9. Calculer la <strong>tension</strong> aux bornes du radiateur. Vérifier qu'elle correspond bien à la tension du secteur (230 V). <span class="pts">(1,5 pt)</span></h3>
+  <div class="brouillon">Tu connais R et I. Utilise la loi d'Ohm pour trouver U.</div>
+  <div class="input-row">
+    <span>U =</span>
+    <input type="number" step="0.01" id="q9-input">
+    <span class="unite">V</span>
+    <button onclick="verifier(9)">Valider</button>
+  </div>
+  <div class="feedback" id="q9-feedback"></div>
+</div>
+
+<div class="question" data-q="10">
+  <h3>10. Calculer la <strong>puissance</strong> du radiateur. <span class="pts">(1,5 pt)</span></h3>
+  <div class="brouillon">Maintenant que tu connais U et I, applique P = U × I.</div>
+  <div class="input-row">
+    <span>P =</span>
+    <input type="number" step="0.01" id="q10-input">
+    <span class="unite">W</span>
+    <button onclick="verifier(10)">Valider</button>
+  </div>
+  <div class="feedback" id="q10-feedback"></div>
+</div>
+
+<div class="question" data-q="11">
+  <h3>11. Calculer l'<strong>énergie consommée</strong> par le radiateur en une journée d'utilisation (6 h). <span class="pts">(1,5 pt)</span></h3>
+  <div class="brouillon">P en kW × t en h = E en kWh.</div>
+  <div class="input-row">
+    <span>E =</span>
+    <input type="number" step="0.01" id="q11-input">
+    <span class="unite">kWh</span>
+    <span class="precision">(arrondi à 2 décimales)</span>
+    <button onclick="verifier(11)">Valider</button>
+  </div>
+  <div class="feedback" id="q11-feedback"></div>
+</div>
+
+<div class="question" data-q="12">
+  <h3>12. Calculer le <strong>coût</strong> de la journée de chauffage. <span class="pts">(1,5 pt)</span></h3>
+  <div class="brouillon">Coût = E × 0,22.</div>
+  <div class="input-row">
+    <span>Coût =</span>
+    <input type="number" step="0.01" id="q12-input">
+    <span class="unite">€</span>
+    <span class="precision">(arrondi à 2 décimales)</span>
+    <button onclick="verifier(12)">Valider</button>
+  </div>
+  <div class="feedback" id="q12-feedback"></div>
+</div>
+
+<script>
+const reponses = {
+  // CAS 1 — Aspirateur (U=230, I=5)
+  '1':  { val: 46,    tol: 0.05, type: 'num' },   // R = 230/5
+  '2':  { val: 1150,  tol: 1,    type: 'num' },   // P = 230×5
+  '3':  { val: 4.6,   tol: 0.05, type: 'num' },   // E = 1.15 × 4
+  '4':  { val: 1.01,  tol: 0.02, type: 'num' },   // Coût = 4.6 × 0.22 = 1.012
+
+  // CAS 2 — Scie à panneaux (P=2300, U=230)
+  '5':  { val: 10,    tol: 0.05, type: 'num' },   // I = 2300/230
+  '6':  { val: 23,    tol: 0.05, type: 'num' },   // R = 230/10
+  '7':  { val: 6.9,   tol: 0.05, type: 'num' },   // E = 2.3 × 3
+  '8':  { val: 1.52,  tol: 0.02, type: 'num' },   // Coût = 6.9 × 0.22 = 1.518
+
+  // CAS 3 — Radiateur (R=23, I=10)
+  '9':  { val: 230,   tol: 0.05, type: 'num' },   // U = 23×10
+  '10': { val: 2300,  tol: 1,    type: 'num' },   // P = 230×10
+  '11': { val: 13.8,  tol: 0.05, type: 'num' },   // E = 2.3 × 6
+  '12': { val: 3.04,  tol: 0.02, type: 'num' }    // Coût = 13.8 × 0.22 = 3.036
+};
+
+const indices = {
+  '1': [
+    "💡 Indice 1 : Tu cherches R, tu connais U et I. Quelle est la forme de la loi d'Ohm qui isole R ?",
+    "💡 Indice 2 : R = U ÷ I. Avec U = 230 V et I = 5 A.",
+    "💡 Indice 3 : 230 ÷ 5 = ?"
+  ],
+  '2': [
+    "💡 Indice 1 : Formule de la puissance électrique : P = U × I.",
+    "💡 Indice 2 : U = 230 V et I = 5 A.",
+    "💡 Indice 3 : 230 × 5 = ?"
+  ],
+  '3': [
+    "💡 Indice 1 : E = P × t, mais ATTENTION aux unités ! Pour E en kWh, il faut P en kW.",
+    "💡 Indice 2 : Conversion : 1150 W = 1,15 kW. Et t = 4 h.",
+    "💡 Indice 3 : 1,15 × 4 = ?"
+  ],
+  '4': [
+    "💡 Indice 1 : Coût = E × prix du kWh.",
+    "💡 Indice 2 : E = 4,6 kWh (calculé en Q3) et prix = 0,22 €/kWh.",
+    "💡 Indice 3 : 4,6 × 0,22 = ? Arrondi à 2 décimales."
+  ],
+  '5': [
+    "💡 Indice 1 : Tu pars de P = U × I. Tu cherches I, donc isole-le : I = P ÷ U.",
+    "💡 Indice 2 : P = 2300 W, U = 230 V.",
+    "💡 Indice 3 : 2300 ÷ 230 = ?"
+  ],
+  '6': [
+    "💡 Indice 1 : Tu connais maintenant U = 230 V et I = 10 A (Q5). Loi d'Ohm : R = U ÷ I.",
+    "💡 Indice 2 : 230 ÷ 10 = ?",
+    "💡 Indice 3 : Réponse en ohms (Ω)."
+  ],
+  '7': [
+    "💡 Indice 1 : E = P × t avec P en kW.",
+    "💡 Indice 2 : P = 2300 W = 2,3 kW. Et t = 3 h.",
+    "💡 Indice 3 : 2,3 × 3 = ?"
+  ],
+  '8': [
+    "💡 Indice 1 : Coût = E × 0,22.",
+    "💡 Indice 2 : E = 6,9 kWh (Q7).",
+    "💡 Indice 3 : 6,9 × 0,22 = ? Arrondi à 2 décimales."
+  ],
+  '9': [
+    "💡 Indice 1 : Tu cherches U, tu connais R et I. Loi d'Ohm directe : U = R × I.",
+    "💡 Indice 2 : R = 23 Ω et I = 10 A.",
+    "💡 Indice 3 : 23 × 10 = ? Tu dois retomber sur 230 V (la tension du secteur)."
+  ],
+  '10': [
+    "💡 Indice 1 : P = U × I. Tu connais U (calculé en Q9) et I (donné).",
+    "💡 Indice 2 : U = 230 V, I = 10 A.",
+    "💡 Indice 3 : 230 × 10 = ?"
+  ],
+  '11': [
+    "💡 Indice 1 : E = P × t avec P en kW.",
+    "💡 Indice 2 : P = 2300 W = 2,3 kW. Et t = 6 h.",
+    "💡 Indice 3 : 2,3 × 6 = ?"
+  ],
+  '12': [
+    "💡 Indice 1 : Coût = E × 0,22.",
+    "💡 Indice 2 : E = 13,8 kWh (Q11).",
+    "💡 Indice 3 : 13,8 × 0,22 = ? Arrondi à 2 décimales."
+  ]
+};
+
+const essais = {};
+const validees = new Set();
+
+function arrondir(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function majScore() {
+  document.getElementById('score').textContent = validees.size;
+}
+
+function afficherFeedback(qId, type, message) {
+  const fb = document.getElementById('q' + qId + '-feedback');
+  fb.className = 'feedback ' + type;
+  fb.innerHTML = message;
+  fb.style.display = 'block';
+}
+
+function verifier(qId) {
+  if (validees.has(qId)) return;
+
+  const rep = reponses[qId];
+  const input = document.getElementById('q' + qId + '-input');
+  const val = parseFloat(input.value.replace(',', '.'));
+
+  if (isNaN(val)) {
+    afficherFeedback(qId, 'indice', "⚠️ Saisis un nombre avant de valider (utilise un point ou une virgule pour les décimales).");
+    return;
+  }
+
+  const estCorrect = Math.abs(arrondir(val) - rep.val) <= rep.tol;
+
+  if (estCorrect) {
+    validees.add(qId);
+    majScore();
+    afficherFeedback(qId, 'correct', "✅ <strong>Bravo !</strong> Réponse correcte.");
+    const q = document.querySelector('[data-q="' + qId + '"]');
+    q.querySelectorAll('input, button').forEach(el => el.disabled = true);
+  } else {
+    essais[qId] = (essais[qId] || 0) + 1;
+    const numEssai = essais[qId];
+    const indicesQ = indices[qId];
+
+    if (numEssai <= indicesQ.length) {
+      const indice = indicesQ[numEssai - 1];
+      afficherFeedback(qId, 'indice',
+        "❌ Ce n'est pas la bonne réponse. <br><br>" + indice +
+        "<br><br><em>Reprends ton brouillon, refais le calcul, puis essaie à nouveau.</em>"
+      );
+    } else {
+      afficherFeedback(qId, 'solution',
+        "❌ Tous les indices ont été donnés. La réponse attendue est : <strong>" + rep.val + "</strong>." +
+        "<br><br>Reprends bien le calcul étape par étape sur ton brouillon. Quelle formule fallait-il utiliser ?"
+      );
+    }
+  }
+}
+</script>
+
+</body>
+</html>
